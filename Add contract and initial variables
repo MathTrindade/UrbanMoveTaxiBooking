@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract UrbanMoveTaxiBooking {
+
+    // Driver and passenger details
+    address payable public driver;
+    address public passenger;
+
+    // Taxi fare
+    uint256 public fare = 1 ether;
+
+    // Booking status
+    bool public isBooked = false;
+
+    // Declare the remaining status variables here
+
+
