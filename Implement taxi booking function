@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract UrbanMoveTaxiBooking {
+
+    // Driver and passenger details
+    address payable public driver;
+    address public passenger;
+
+    // Taxi fare
+    uint256 public fare = 1 ether;
+
+    // Booking status
+    bool public isBooked = false;
+    bool public isAccepted = false;
+    bool public journeyCompleted = false;
+    bool public paymentReleased = false;
+
+    // Initialise the driver
+    constructor() {
+        driver = payable(msg.sender);
+    }
+
+     // Book a taxi and deposit the fare
+    function bookTaxi() public payable {
+        require(!isBooked, "Taxi already booked");
+        require(msg.value == fare, "Incorrect payment amount");
+
+        passenger = msg.sender;
+        isBooked = true;
+    }
+}
