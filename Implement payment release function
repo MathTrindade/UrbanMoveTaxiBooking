@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract UrbanMoveTaxiBooking {
+
+    // Driver and passenger details
+    address payable public driver;
+    address public passenger;
+
+    // Taxi fare
+    uint256 public fare = 1 ether;
+
+    // Booking status
+    bool public isBooked = false;
+    bool public isAccepted = false;
+    bool public journeyCompleted = false;
+    bool public paymentReleased = false;
+
+    // Initialise the driver
+    constructor() {
+        driver = payable(msg.sender);
+    }
+
+     // Book a taxi and deposit the fare
+    function bookTaxi() public payable {
+        require(!isBooked, "Taxi already booked");
+        require(msg.value == fare, "Incorrect payment amount");
+
+        passenger = msg.sender;
+        isBooked = true;
+    }
+
+        // Accept the taxi booking
+    function acceptBooking() public {
+        require(msg.sender == driver, "Only driver can accept");
+        require(isBooked, "No booking available");
+        require(!isAccepted, "Booking already accepted");
+
+        isAccepted = true;
+    }
+    // Complete the taxi journey
+    function completeJourney() public {
+        require(msg.sender == driver, "Only driver can complete");
+        require(isAccepted, "Booking not accepted");
+        require(!journeyCompleted, "Journey already completed");
+
+        journeyCompleted = true;
+    }
+
+    // Release payment to the driver
+    function releasePayment() public {
+        require(msg.sender == passenger, "Only passenger can release payment");
+        require(journeyCompleted, "Journey not completed");
+        require(!paymentReleased, "Payment already released");
+
+        paymentReleased = true;
+
+        (bool success, ) = driver.call{value: fare}("");
+        require(success, "Payment transfer failed");
+    }
+}
